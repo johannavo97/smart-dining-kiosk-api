@@ -1,5 +1,5 @@
 from flask import Blueprint, jsonify, abort, request
-from ..models import User, db, Tweet, likes_table
+from ..models import User, Contact, Table, tables_items,Item,Payment,db
 import hashlib
 import secrets
 import sqlalchemy
@@ -27,16 +27,11 @@ def show(id: int):
 
 @bp.route('', methods=['POST'])
 def create():
-    # req body must contain username and password
     if 'username' not in request.json or 'password' not in request.json:
         return abort(400)
     if len(request.json['username']) < 3 or len(request.json['password']) < 8:
         return abort(400)
-    # construct User
-    u = User(
-        username=request.json['username'],
-        password=scramble(request.json['password'])
-    )
+    u = User(username=request.json['username'], password=scramble(request.json['password']))   
     db.session.add(u) # prepare CREATE statement
     db.session.commit() # execute CREATE statement
     return jsonify(u.serialize())
